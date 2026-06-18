@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Exportar CSV</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      background: #f5f3f0;
+      gap: 12px;
+    }
+    .icon { font-size: 40px; }
+    .msg  { font-size: 15px; color: #555; margin: 0; }
+    .sub  { font-size: 12px; color: #aaa; margin: 0; }
+    .err  { color: #c0392b; }
+  </style>
+</head>
+<body>
+  <div class="icon">⇩</div>
+  <p class="msg" id="msg">Preparando download...</p>
+  <p class="sub" id="sub">Esta janela fechará automaticamente</p>
+
+  <script>
+    (function () {
+      var hash = window.location.hash;
+
+      if (!hash || hash.length < 2) {
+        document.getElementById('msg').textContent = 'Nenhum dado recebido.';
+        document.getElementById('msg').className = 'msg err';
+        document.getElementById('sub').textContent = 'Abra este link pelo botão no Power BI.';
+        return;
+      }
+
+      try {
+        // Decodifica base64 UTF-8
+        var b64     = hash.slice(1);
+        var binary  = atob(b64);
+        var bytes   = new Uint8Array(binary.length);
+        for (var i = 0; i < binary.length; i++) {
+          bytes[i] = binary.charCodeAt(i);
+        }
+        var csv = new TextDecoder('utf-8').decode(bytes);
+
+        // Dispara download
+        var blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        var url  = URL.createObjectURL(blob);
+        var a    = document.createElement('a');
+        a.href     = url;
+        a.download = 'ops_pendentes.csv';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+
+        document.getElementById('msg').textContent = 'Download iniciado!';
+        document.getElementById('icon') && (document.querySelector('.icon').textContent = '✓');
+
+        setTimeout(function () { window.close(); }, 1500);
+
+      } catch (e) {
+        document.getElementById('msg').textContent = 'Erro ao processar os dados.';
+        document.getElementById('msg').className = 'msg err';
+        document.getElementById('sub').textContent = e.message;
+      }
+    })();
+  </script>
+</body>
+</html>
